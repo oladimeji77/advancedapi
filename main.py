@@ -9,22 +9,21 @@ from starlette.middleware.base import BaseHTTPMiddleware
 import time
 import os
 from dotenv import load_dotenv
-
 from fastapi.middleware.cors import CORSMiddleware
 
 load_dotenv()
 
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Load the ML model
-    init_db()
+    await init_db()
     logger.info("database confirmed started")
     logger.info("Application fully started")
     yield
-    # Clean up the ML models and release the resources
     logger.info("Application stopped")
 
-app = FastAPI(lifespan=lifespan, description=os.getenv("project_description"), title=os.getenv("project_title"))
+app = FastAPI(lifespan=lifespan, description=os.getenv("project_description"), title=os.getenv("project_title"), tags=["Say Hi!!!"])
 logger.info("Starting the app backend")
 
 # Middleware to log requests & responses
@@ -40,22 +39,20 @@ class LogMiddleware(BaseHTTPMiddleware):
 origins = [
     "http://localhost:5173",  # React dev server
     "http://127.0.0.1:5173",  # sometimes needed too
+    "*"
 ]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,  # You can also use ["*"] for all origins during development
+    allow_origins=["*"], #origins,  # You can also use ["*"] for all origins during development
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
 )
 
-
-app.add_middleware(LogMiddleware)
+app.add_middleware(LogMiddleware) 
 logger.info("Attempting database initialization")
 # Initialize the database
-
-
 
 
 @app.get("/test")
