@@ -17,7 +17,7 @@ load_dotenv()
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    await init_db()
+    await init_db()   #this initializes and creates the tables
     logger.info("database confirmed started")
     logger.info("Application fully started")
     yield
@@ -56,13 +56,13 @@ logger.info("Attempting database initialization")
 
 
 @app.get("/test")
-async def test():
+async def micCheck():
     logger.info("Request to test the test endpoint")
     return {"message": os.getenv("WELCOME_MESSAGE")} 
 
 @app.get("/path/{age}")
 async def name(name: str, age: int):
-    return {"message": f"my name ism {name}", "age": age}
+    return {"message": f"my name is {name}", "age": age}
 #age is path param and name is query param
 
 app.include_router(bonds.router)
